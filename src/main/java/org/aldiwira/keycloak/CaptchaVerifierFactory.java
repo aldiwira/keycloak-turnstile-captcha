@@ -1,9 +1,8 @@
 package org.aldiwira.keycloak;
 
 import org.aldiwira.keycloak.common.OperationalInfo;
+import org.jboss.logging.Logger;
 import org.keycloak.Config;
-import org.keycloak.authentication.AuthenticationFlow;
-import org.keycloak.authentication.AuthenticationFlowContext;
 import org.keycloak.authentication.Authenticator;
 import org.keycloak.authentication.AuthenticatorFactory;
 import org.keycloak.models.AuthenticationExecutionModel;
@@ -18,13 +17,10 @@ import java.util.Map;
 import static org.keycloak.models.AuthenticationExecutionModel.Requirement.DISABLED;
 import static org.keycloak.models.AuthenticationExecutionModel.Requirement.REQUIRED;
 
-public class CaptchaVerificatorFactory implements AuthenticatorFactory, ServerInfoAwareProviderFactory {
-
+public class CaptchaVerifierFactory implements AuthenticatorFactory, ServerInfoAwareProviderFactory {
+    private static final Logger LOG = Logger.getLogger(CaptchaVerifierFactory.class);
     private static final String PROVIDER_ID = "captcha-verificator-authenticator";
-    private static final CaptchaVerificator SINGLETON = new CaptchaVerificator();
-    static final String CONFIG_NAME = "captcha_verificator";
     private static final AuthenticationExecutionModel.Requirement[] REQUIREMENT_CHOICES = new AuthenticationExecutionModel.Requirement[]{REQUIRED, DISABLED};
-    private Config.Scope config;
 
     @Override
     public String getDisplayType() {
@@ -33,7 +29,7 @@ public class CaptchaVerificatorFactory implements AuthenticatorFactory, ServerIn
 
     @Override
     public String getReferenceCategory() {
-        return "Auhtorization";
+        return "Authorization";
     }
 
     @Override
@@ -58,17 +54,17 @@ public class CaptchaVerificatorFactory implements AuthenticatorFactory, ServerIn
 
     @Override
     public List<ProviderConfigProperty> getConfigProperties() {
-        return CaptchaVerificatorConfigProperties.CONFIG_PROPERTIES;
+        return CaptchaVerifierConfigProperties.CONFIG_PROPERTIES;
     }
 
     @Override
     public Authenticator create(KeycloakSession session) {
-        return SINGLETON;
+        return new CaptchaVerifier();
     }
 
     @Override
     public void init(Config.Scope config) {
-        this.config = config;
+
     }
 
     @Override

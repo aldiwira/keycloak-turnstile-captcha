@@ -15,14 +15,14 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-public class TurnstileVerificator {
-    private static final Logger LOG = Logger.getLogger(TurnstileVerificator.class);
+public class TurnstileVerifier {
+    private static final Logger LOG = Logger.getLogger(TurnstileVerifier.class);
     private static final String VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
     private final String secretKey;
     private final AuthenticationFlowContext context;
 
-    public TurnstileVerificator(AuthenticationFlowContext context,String secretKey) {
+    public TurnstileVerifier(AuthenticationFlowContext context, String secretKey) {
         this.secretKey = secretKey;
         this.context = context;
     }
@@ -31,19 +31,17 @@ public class TurnstileVerificator {
         try {
             CloseableHttpClient httpClient = context.getSession().getProvider(HttpClientProvider.class).getHttpClient();
             HttpPost post = new HttpPost(VERIFY_URL);
-            List<NameValuePair> formparams = new LinkedList<>();
-            formparams.add(new BasicNameValuePair("secret", secretKey));
-            formparams.add(new BasicNameValuePair("response", responseToken));
-            formparams.add(new BasicNameValuePair("remoteip", context.getConnection().getRemoteAddr()));
+            List<NameValuePair> formParams = new LinkedList<>();
+            formParams.add(new BasicNameValuePair("secret", secretKey));
+            formParams.add(new BasicNameValuePair("response", responseToken));
+            formParams.add(new BasicNameValuePair("remoteip", context.getConnection().getRemoteAddr()));
 
-            UrlEncodedFormEntity form = new UrlEncodedFormEntity(formparams, "UTF-8");
+            UrlEncodedFormEntity form = new UrlEncodedFormEntity(formParams, "UTF-8");
             post.setEntity(form);
             HttpResponse response = httpClient.execute(post);
             try (InputStream content = response.getEntity().getContent()) {
                 Map json = JsonSerialization.readValue(content, Map.class);
                 Object val = json.get("success");
-                System.out.println(val);
-                System.out.println(Boolean.TRUE.equals(val) ? "Ok" : "No");
                 return Boolean.TRUE.equals(val);
             }
         } catch (Exception e) {
